@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "ZENITH",
+    "slug": "zenith",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/Zenith logo.jpg",
+    "scheme": "zenith",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.zenith.app"
+    },
+    "android": {
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "backgroundColor": "#6B46C1",
+        "foregroundImage": "./assets/images/Zenith logo.jpg"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.zenith.app"
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/Zenith logo.jpg"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/Zenith logo.jpg",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#6B46C1",
+          "dark": {
+            "backgroundColor": "#0F0F1A"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "130ba0d2-9e5b-42e5-b168-c2efe47c77a1"
+      }
+    },
+    "owner": "vishnu_bp"
+  }
+}
