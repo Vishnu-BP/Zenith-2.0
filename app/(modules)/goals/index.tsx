@@ -15,6 +15,7 @@ import {
   Plus,
   Target,
   Trophy,
+  ClipboardCheck,
 } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
 import {
@@ -177,6 +178,23 @@ export default function GoalsDashboard() {
                 </View>
               </View>
             )}
+
+            {/* Discipline Tracker Button */}
+            <TouchableOpacity
+              onPress={() => router.push('/(modules)/goals/discipline')}
+              style={[styles.disciplineButton, { backgroundColor: colors.card, borderColor: colors.border }]}
+            >
+              <View style={[styles.disciplineIcon, { backgroundColor: `${zenith.modules.goals.primary}15` }]}>
+                <ClipboardCheck size={24} color={zenith.modules.goals.primary} />
+              </View>
+              <View style={styles.disciplineTextContainer}>
+                <Text style={[styles.disciplineTitle, { color: colors.text }]}>Discipline Tracker</Text>
+                <Text style={[styles.disciplineSubtitle, { color: colors.textSecondary }]}>
+                  Build and track daily habits
+                </Text>
+              </View>
+              <ChevronRight size={20} color={colors.textSecondary} />
+            </TouchableOpacity>
 
             {/* Status Tabs */}
             <ScrollView
@@ -414,6 +432,32 @@ const styles = StyleSheet.create({
   },
   deadlinesText: {
     fontSize: 12,
+  },
+  disciplineButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginBottom: 16,
+    gap: 12,
+  },
+  disciplineIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disciplineTextContainer: {
+    flex: 1,
+  },
+  disciplineTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  disciplineSubtitle: {
+    fontSize: 13,
   },
   statusTabs: {
     flexDirection: 'row',

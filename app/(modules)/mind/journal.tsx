@@ -29,11 +29,13 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Modal,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/context/ThemeContext';
-import { useJournalEntries } from '@/hooks/useHealth';
+import { useJournalEntries } from '@/hooks/useMind';
 import { JournalEntry } from '@/lib/database.types';
 
 export default function JournalScreen() {
@@ -46,6 +48,7 @@ export default function JournalScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
 
   // Editor state
   const [entryTitle, setEntryTitle] = useState('');
@@ -127,6 +130,7 @@ export default function JournalScreen() {
         style={[styles.entryCard, { backgroundColor: colors.card, borderColor: colors.border }]}
         activeOpacity={0.7}
         onLongPress={() => handleDeleteEntry(entry)}
+        onPress={() => setSelectedEntry(entry)}
       >
         <View style={styles.entryHeader}>
           <View style={[styles.entryIcon, { backgroundColor: `${zenith.modules.mind.primary}15` }]}>
@@ -315,6 +319,35 @@ export default function JournalScreen() {
           )}
         </>
       )}
+
+      {selectedEntry && (
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={selectedEntry !== null}
+          onRequestClose={() => setSelectedEntry(null)}
+        >
+          <View style={styles.modalBackdrop}>
+            <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+              <TouchableOpacity onPress={() => setSelectedEntry(null)} style={styles.closeButton}>
+                <X size={24} color={colors.text} />
+              </TouchableOpacity>
+              <ScrollView>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>{selectedEntry.title}</Text>
+                <Text style={[styles.modalDate, { color: colors.textSecondary }]}>
+                  {new Date(selectedEntry.date).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
+                </Text>
+                <Text style={[styles.modalBody, { color: colors.text }]}>{selectedEntry.content}</Text>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+      )}
     </SafeAreaView>
   );
 }
@@ -483,5 +516,34 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     lineHeight: 26,
+  },
+  // Modal
+  modalBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '90%',
+    maxHeight: '80%',
+    borderRadius: 20,
+    padding: 20,
+  },
+  closeButton: {
+    alignSelf: 'flex-end',
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  modalDate: {
+    fontSize: 13,
+    marginBottom: 16,
+  },
+  modalBody: {
+    fontSize: 16,
+    lineHeight: 24,
   },
 });

@@ -122,11 +122,20 @@ export function useGoal(id: string) {
     [id]
   );
 
+  const remove = useCallback(async () => {
+    try {
+      await deleteGoal(id);
+      setGoal(null);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error('Failed to delete goal'));
+    }
+  }, [id]);
+
   useEffect(() => {
     refresh();
   }, []);
 
-  return { goal, isLoading, error, refresh, update };
+  return { goal, isLoading, error, refresh, update, remove };
 }
 
 // =============================================================================

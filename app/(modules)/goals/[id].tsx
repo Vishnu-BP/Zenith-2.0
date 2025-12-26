@@ -5,34 +5,33 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Circle,
-  Edit3,
-  Flag,
-  Plus,
-  Target,
-  Trash2,
+    ArrowLeft,
+    Calendar,
+    CheckCircle2,
+    Circle,
+    Flag,
+    Plus,
+    Target,
+    Trash2
 } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    Modal,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/context/ThemeContext';
-import { GoalCategory, GoalStatus, GOAL_STATUSES } from '@/lib/database.types';
 import { useGoal, useMilestones } from '@/hooks/useGoals';
+import { GOAL_STATUSES, GoalCategory, GoalStatus } from '@/lib/database.types';
 
 const CATEGORY_CONFIG: Record<GoalCategory, { color: string; emoji: string }> = {
   career: { color: '#3B82F6', emoji: '💼' },
@@ -51,7 +50,7 @@ export default function GoalDetailScreen() {
   const { colors, zenith } = useTheme();
   const router = useRouter();
 
-  const { goal, isLoading, refresh, update } = useGoal(id);
+  const { goal, isLoading, refresh, update, remove } = useGoal(id);
   const { milestones, create: createMilestone, toggle: toggleMilestone, remove: removeMilestone } = useMilestones(id);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -114,7 +113,7 @@ export default function GoalDetailScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
-            // Would call delete here
+            await remove();
             router.back();
           },
         },

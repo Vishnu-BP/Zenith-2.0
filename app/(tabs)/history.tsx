@@ -1,5 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
-import { supabase } from '@/lib/supabase';
+import { getRecoveryEntries } from '@/lib/health.service';
+import { RecoveryEntry } from '@/lib/database.types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from 'expo-router';
 import { Bot, PieChart as PieIcon, Sparkles, TrendingUp } from 'lucide-react-native';
@@ -18,29 +19,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
-interface Log {
-  id: string;
-  created_at: string;
-  type: 'urge' | 'relapse';
-  mood: string;
-  notes: string | null;
-  ai_response: string | null;
-}
-
 export default function HistoryScreen() {
   const { colors } = useTheme();
-  const [logs, setLogs] = useState<Log[]>([]);
+  const [logs, setLogs] = useState<RecoveryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchLogs = async () => {
     try {
-      const { data, error } = await supabase
-        .from('logs')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
+      const data = await getRecoveryEntries();
       if (data) setLogs(data);
 
     } catch (err) {
@@ -67,18 +54,19 @@ export default function HistoryScreen() {
     if (logs.length === 0) return { moodData: [], weeklyData: [] };
 
     // 1. MOOD BREAKDOWN
-    const moodCounts: Record<string, number> = {};
+    const triggerCounts: Record<string, number> = {};
     logs.forEach(l => {
-      const m = l.mood || 'Unknown';
-      moodCounts[m] = (moodCounts[m] || 0) + 1;
+      l.triggers?.forEach(t => {
+        triggerCounts[t] = (triggerCounts[t] || 0) + 1;
+      });
     });
 
     const pieColors = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6'];
-    const moodData = Object.keys(moodCounts)
+    const moodData = Object.keys(triggerCounts)
       .map((key, index) => ({
-        value: moodCounts[key],
+        value: triggerCounts[key],
         color: pieColors[index % pieColors.length],
-        text: `${Math.round((moodCounts[key] / logs.length) * 100)}%`,
+        text: `${Math.round((triggerCounts[key] / logs.reduce((acc, curr) => acc + (curr.triggers?.length || 0), 0)) * 100)}%`,
         mood: key // Custom prop for legend
       }))
       .sort((a, b) => b.value - a.value)
@@ -93,7 +81,7 @@ export default function HistoryScreen() {
 
     const dayCounts: Record<string, number> = {};
     logs.forEach(l => {
-      const dateKey = l.created_at.split('T')[0];
+      const dateKey = l.date.split('T')[0];
       dayCounts[dateKey] = (dayCounts[dateKey] || 0) + 1;
     });
 
@@ -180,9 +168,9 @@ export default function HistoryScreen() {
     );
   };
 
-  const renderLogItem = ({ item }: { item: Log }) => {
-    const isRelapse = item.type === 'relapse';
-    const date = new Date(item.created_at).toLocaleDateString(undefined, {
+  const renderLogItem = ({ item }: { item: RecoveryEntry }) => {
+    const isRelapse = item.entry_type === 'relapse';
+    const date = new Date(item.date).toLocaleDateString(undefined, {
       month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 
@@ -194,30 +182,18 @@ export default function HistoryScreen() {
            <View style={styles.cardContent}>
               <View style={styles.headerRow}>
                 <Text style={[styles.typeBadge, isRelapse ? styles.textRelapse : styles.textUrge]}>
-                  {item.type.toUpperCase()}
+                  {item.entry_type.toUpperCase()}
                 </Text>
                 <Text style={styles.dateText}>{date}</Text>
               </View>
 
               <Text style={[styles.moodText, { color: colors.text }]}>
-                Mood: <Text style={{fontWeight: '400'}}>{item.mood}</Text>
+                Intensity: <Text style={{fontWeight: '400'}}>{item.intensity}/10</Text>
               </Text>
               
               {item.notes && <Text style={styles.notesText}>{item.notes}</Text>}
            </View>
         </View>
-
-        {item.ai_response && (
-          <View style={styles.aiContainer}>
-            <LinearGradient colors={['#EEF2FF', '#E0E7FF']} style={styles.aiCard}>
-              <View style={styles.aiHeader}>
-                <Bot size={14} color="#6366F1" />
-                <Text style={styles.aiLabel}>Coach&apos;s Note</Text>
-              </View>
-              <Text style={styles.aiText}>&quot;{item.ai_response}&quot;</Text>
-            </LinearGradient>
-          </View>
-        )}
       </View>
     );
   };

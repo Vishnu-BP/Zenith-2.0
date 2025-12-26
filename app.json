@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "ZENITH",
-    "slug": "zenith",
+    "slug": "zenith-20",
     "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/Zenith logo.jpg",
@@ -47,7 +47,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "130ba0d2-9e5b-42e5-b168-c2efe47c77a1"
+        "projectId": "6379c1f9-96f1-4171-a1f4-b7e14391f458"
       }
     },
     "owner": "vishnu_bp"

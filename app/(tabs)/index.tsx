@@ -26,6 +26,7 @@ import {
   TrendingUp,
   X,
   Zap,
+  Shield,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -46,7 +47,7 @@ import NotificationBanner from '@/components/NotificationBanner';
 import { useTheme } from '@/context/ThemeContext';
 import { useActivitySummary } from '@/hooks/useActivity';
 import { useGoalsSummary } from '@/hooks/useGoals';
-import { useHealthSummary } from '@/hooks/useHealth';
+import { useHealthSummary, useRecoveryEntries } from '@/hooks/useHealth';
 import { getQuickAIResponse } from '@/lib/ai.service';
 
 const GREETINGS = {
@@ -75,6 +76,7 @@ export default function HomeScreen() {
   const { summary: activitySummary, refresh: refreshActivity } = useActivitySummary();
   const { summary: goalsSummary, refresh: refreshGoals } = useGoalsSummary();
   const { summary: healthSummary, refresh: refreshHealth } = useHealthSummary();
+  const { streak, refresh: refreshStreak } = useRecoveryEntries();
 
   // Mini Chat State
   const [showMiniChat, setShowMiniChat] = useState(false);
@@ -159,9 +161,10 @@ export default function HomeScreen() {
       refreshActivity(),
       refreshGoals(),
       refreshHealth(),
+      refreshStreak(),
     ]);
     setRefreshing(false);
-  }, [refreshActivity, refreshGoals, refreshHealth]);
+  }, [refreshActivity, refreshGoals, refreshHealth, refreshStreak]);
 
   const sendQuickChat = async () => {
     if (!chatInput.trim() || chatLoading) return;
@@ -222,21 +225,12 @@ export default function HomeScreen() {
     return '--';
   };
 
-  // Calculate streak (days of consecutive activity)
-  const getStreakValue = () => {
-    // For now, show active goals count as a proxy for engagement
-    if (goalsSummary?.activeGoals !== undefined) {
-      return `${goalsSummary.activeGoals}`;
-    }
-    return '0';
-  };
-
   // Quick Stats Data - connected to real data
   const quickStats = [
-    { label: 'Mood', value: getMoodValue(), icon: Brain, color: zenith.modules.mind.primary },
-    { label: 'Tasks', value: getTasksValue(), icon: Activity, color: zenith.modules.activity.primary },
-    { label: 'Goals', value: getGoalsValue(), icon: Target, color: zenith.modules.goals.primary },
-    { label: 'Active', value: getStreakValue(), icon: Flame, color: '#F59E0B' },
+    { label: 'Mood', value: getMoodValue(), icon: Brain, color: zenith.modules.mind.primary, route: '/(modules)/mind' },
+    { label: 'Tasks', value: getTasksValue(), icon: Activity, color: zenith.modules.activity.primary, route: '/(modules)/activity' },
+    { label: 'Goals', value: getGoalsValue(), icon: Target, color: zenith.modules.goals.primary, route: '/(modules)/goals' },
+    { label: 'Streak', value: `${streak}d`, icon: Shield, color: '#10B981', route: '/(modules)/mind/relapse' },
   ];
 
   // Module Quick Access
@@ -530,13 +524,7 @@ export default function HomeScreen() {
               }}
             >
               <AnimatedCard
-                onPress={() => {
-                  // Navigate to relevant module based on stat
-                  if (stat.label === 'Mood') router.push('/(modules)/mind');
-                  else if (stat.label === 'Tasks') router.push('/(modules)/activity');
-                  else if (stat.label === 'Goals') router.push('/(modules)/goals');
-                  else router.push('/(modules)/activity');
-                }}
+                onPress={() => router.push(stat.route as any)}
                 style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.border }]}
               >
                 <View style={[styles.statIcon, { backgroundColor: `${stat.color}15` }]}>
